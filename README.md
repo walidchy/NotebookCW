@@ -1,28 +1,30 @@
-# 🧠 NotebookCW
+# NotebookCW
 
-NotebookCW is an intelligent PDF document analysis and summarization tool with optional image generation.
-Users can upload PDFs, ask questions about the documents, generate summaries, quizzes, and now generate images using the Subnp Free Image API.
+A workspace for studying PDFs in your browser. Upload sources, ask questions in chat, generate a briefing, or create a multiple-choice quiz. The image generator is also available from the sidebar.
 
----
+## Run locally
 
-## Features
+Use Node.js with npm and a Groq API key. Install dependencies and start the API from the repository root.
 
-- Upload PDF documents
-- Generate:
-  - Summaries
-  - Quizzes (Multiple Choice)
-  - Briefings
-- Ask questions about uploaded documents
-- Generate images from text prompts using the Subnp Free Image API
+```sh
+cd backend
+npm ci
+```
 
----
+Create `backend/.env` with `GROQ_API_KEY=your_key_here`, then run `npm start` in that directory. The API listens on port 5000.
 
-## Technologies
+In a second terminal, start the React app from the repository root.
 
-- Backend: Node.js, Express
-- Frontend: React
-- AI API: Groq (for document analysis)  
-- Image Generation API: [Subnp Free API](https://subnp.com/fr/free-api)
+```sh
+cd frontend
+npm ci
+npm start
+```
 
----
+Open [localhost:3000](http://localhost:3000). The development server proxies API requests to port 5000. For a production build, serve the API on the same origin or set `REACT_APP_API_URL` to your API origin before running `npm run build`.
 
+The backend stores the active sources and chat history in memory in a shared session. Restarting it clears the session. Use a local instance with documents you can send to Groq. Image generation uses the Subnp API.
+
+## Checks
+
+From `frontend`, run `npm test -- --watchAll=false` and `npm run build`.
