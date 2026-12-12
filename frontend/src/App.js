@@ -4,12 +4,34 @@ import ReactMarkdown from "react-markdown";
 import "./App.css";
 
 const apiBase = (process.env.REACT_APP_API_URL || "").replace(/\/+$/, "");
+const notebookStorageKey = "notebookcw.activeNotebook";
+let notebookId = "";
 
-async function requestApi(path, options) {
-  const response = await fetch(`${apiBase}${path}`, options);
+try {
+  notebookId = sessionStorage.getItem(notebookStorageKey) || "";
+} catch {
+  // The notebook still works for this page when session storage is unavailable.
+}
+
+function rememberNotebook(id) {
+  notebookId = id;
+  try {
+    if (id) sessionStorage.setItem(notebookStorageKey, id);
+    else sessionStorage.removeItem(notebookStorageKey);
+  } catch {
+    // Keep the active ID in memory.
+  }
+}
+
+async function requestApi(path, options = {}) {
+  const headers = new Headers(options.headers);
+  if (notebookId && path !== "/generate-image") headers.set("X-Notebook-ID", notebookId);
+  const response = await fetch(`${apiBase}${path}`, { ...options, headers });
   const data = await response.json().catch(() => null);
   if (!response.ok || !data) {
-    throw new Error(data?.error || "The server could not complete the request. Please try again.");
+    const error = new Error(data?.error || "The server could not complete the request. Please try again.");
+    error.status = response.status;
+    throw error;
   }
   return data;
 }
@@ -23,6 +45,7 @@ function App() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [restoring, setRestoring] = useState(() => Boolean(notebookId));
   const [error, setError] = useState("");
   const fileInput = useRef(null);
 
@@ -40,6 +63,37 @@ function App() {
     const thread = messagesEndRef.current;
     if (thread) thread.scrollTop = thread.scrollHeight;
   }, [messages, loading, mode]);
+
+  useEffect(() => {
+    if (!notebookId) return;
+    const controller = new AbortController();
+    requestApi("/sources", { signal: controller.signal })
+      .then(({ allFiles }) => {
+        if (controller.signal.aborted) return;
+        if (!Array.isArray(allFiles)) throw new Error("Invalid source list");
+        setFiles(allFiles);
+        if (!allFiles.length) rememberNotebook("");
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setError("Could not restore your sources. Reload to try again or add a PDF.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setRestoring(false);
+      });
+    return () => controller.abort();
+  }, []);
+
+  function showRequestError(error) {
+    if (error.status === 410) {
+      rememberNotebook("");
+      setFiles([]);
+      setSuggestions([]);
+      setBriefingContent("");
+      setQuizData([]);
+      setMode("chat");
+    }
+    setError(error.message);
+  }
 
   const handleFileChange = async (e) => {
     const selectedFile = e.target.files[0];
@@ -60,30 +114,21 @@ function App() {
         method: "POST",
         body: formData,
       });
-      if (!data.success) throw new Error(data.error || "The PDF could not be uploaded.");
-
-      if (data.success) {
-        // Handle backend response which should include allFiles
-        if (data.allFiles) {
-          setFiles(data.allFiles);
-        } else {
-          // Fallback if backend isn't updated for some reason
-          setFiles(prev => [...prev, data.fileName]);
-        }
-
-        setSuggestions(data.suggestions || []);
-        setMessages(prev => [
-          ...prev,
-          { role: "ai", content: `Added **${data.fileName}** to sources. Ask me anything!` }
-        ]);
-
-        // Reset briefing/quiz when new content is added
-        setBriefingContent("");
-        setQuizData([]);
-        setMode("chat");
+      if (!data.success || !data.notebookId || !Array.isArray(data.allFiles)) {
+        throw new Error("The server did not return an active notebook. Use matching backend and frontend versions.");
       }
+      rememberNotebook(data.notebookId);
+      setFiles(data.allFiles);
+      setSuggestions(data.suggestions || []);
+      setMessages(prev => [
+        ...prev,
+        { role: "ai", content: "PDF added. Ask a question about your sources." }
+      ]);
+      setBriefingContent("");
+      setQuizData([]);
+      setMode("chat");
     } catch (err) {
-      setError(err.message);
+      showRequestError(err);
     } finally {
       setUploading(false);
     }
@@ -111,7 +156,7 @@ function App() {
 
       setMessages(prev => [...prev, { role: "ai", content: data.answer }]);
     } catch (err) {
-      setError(err.message);
+      showRequestError(err);
       setMessages((previous) => previous.slice(0, -1));
       setInput((previous) => previous || userMsg);
     } finally {
@@ -130,7 +175,7 @@ function App() {
         const data = await requestApi("/briefing", { method: "POST" });
         setBriefingContent(data.briefing);
       } catch (e) {
-        setError(e.message);
+        showRequestError(e);
       }
     }
     setLoading(false);
@@ -158,7 +203,7 @@ function App() {
       });
       setQuizData(data.quiz || []);
     } catch (e) {
-      setError(e.message);
+      showRequestError(e);
     }
     setLoading(false);
   };
@@ -187,7 +232,7 @@ function App() {
     }
   };
 
-  const busy = loading || uploading;
+  const busy = loading || uploading || restoring;
 
   return (
     <div className="notebook">
@@ -195,7 +240,7 @@ function App() {
         <h1 className="notebook-brand"><FileText aria-hidden="true" size={22} /> NotebookCW</h1>
         <input ref={fileInput} type="file" accept=".pdf,application/pdf" hidden onChange={handleFileChange} />
         <button className="source-button" type="button" disabled={busy} onClick={() => fileInput.current.click()}>
-          <Plus aria-hidden="true" size={19} /> {uploading ? "Uploading…" : "Add PDF"}
+          <Plus aria-hidden="true" size={19} /> {restoring ? "Restoring sources…" : uploading ? "Uploading…" : "Add PDF"}
         </button>
 
         <nav className="notebook-tools" aria-label="Notebook tools">
