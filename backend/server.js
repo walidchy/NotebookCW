@@ -4,22 +4,25 @@ const multer = require("multer");
 const pdfParse = require("pdf-parse");
 const cors = require("cors");
 const Groq = require("groq-sdk");
+const { createNotebook, getNotebook } = require("./notebooks");
 
 const app = express();
-const port = 5000;
+const port = Number(process.env.PORT) || 5000;
 
 app.use(cors());
 app.use(express.json());
+app.use((_req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    next();
+});
 
-// Memory upload
-const upload = multer({ storage: multer.memoryStorage() });
-
-// Global session storage
-// stores array of { fileName, text }
-let currentSession = {
-    documents: [],
-    history: []
-};
+const maximumDocumentBytes = 10 * 1024 * 1024;
+const maximumDocuments = 8;
+const maxContextLength = 20000;
+const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: maximumDocumentBytes, files: 1 }
+});
 
 // Initialize Groq
 // Defaults to process.env.GROQ_API_KEY
@@ -32,11 +35,20 @@ function cleanAIResponse(text) {
 }
 
 // Helper to get combined context
-function getCombinedContext() {
-    if (currentSession.documents.length === 0) return "";
-    const fullText = currentSession.documents.map(d => `--- DOCUMENT: ${d.fileName} ---\n${d.text}`).join("\n\n");
-    // Limit context to ~20k chars as requested
-    return fullText.slice(0, 20000);
+function getCombinedContext(notebook) {
+    return notebook.documents
+        .map(d => `--- DOCUMENT: ${d.fileName} ---\n${d.text}`)
+        .join("\n\n")
+        .slice(0, maxContextLength);
+}
+
+function requireSources(req, res, next) {
+    const notebook = getNotebook(req.get("X-Notebook-ID"));
+    if (!notebook) {
+        return res.status(410).json({ error: "This notebook has expired. Add a PDF to start again." });
+    }
+    req.notebook = notebook;
+    next();
 }
 
 // Helper: safe Groq call with Retry Logic (Backoff)
@@ -88,8 +100,13 @@ app.get("/test-ai", async (req, res) => {
         return res.json({ success: true, message: text, model: "llama-3.1-8b-instant" });
     } catch (err) {
         console.error("AI Connection Failed:", err);
-        return res.status(500).json({ error: err.message, detailed: err });
+        return res.status(503).json({ error: "Could not reach the configured AI service." });
     }
+});
+
+app.get("/sources", (req, res) => {
+    const notebook = getNotebook(req.get("X-Notebook-ID"));
+    res.json({ allFiles: notebook?.documents.map(document => document.fileName) ?? [] });
 });
 
 app.post("/upload", upload.single("pdf"), async (req, res) => {
@@ -98,16 +115,27 @@ app.post("/upload", upload.single("pdf"), async (req, res) => {
             return res.status(400).json({ error: "No PDF file uploaded" });
         }
 
-        console.log(`Processing PDF: ${req.file.originalname}`);
-        const pdf = await pdfParse(req.file.buffer);
+        if (!req.file.originalname.toLowerCase().endsWith(".pdf")) {
+            return res.status(400).json({ error: "Choose a PDF file." });
+        }
 
-        // Add to documents array
-        currentSession.documents.push({
+        const pdf = await pdfParse(Uint8Array.from(req.file.buffer));
+        const extractedText = pdf.text.trim();
+        if (!extractedText) {
+            return res.status(422).json({ error: "This PDF has no extractable text. Try a text-based PDF." });
+        }
+
+        const notebook = getNotebook(req.get("X-Notebook-ID")) ?? createNotebook();
+        if (!notebook) {
+            return res.status(503).json({ error: "Too many active notebooks. Please try again later." });
+        }
+        if (notebook.documents.length >= maximumDocuments) {
+            return res.status(422).json({ error: "A notebook can hold up to eight PDFs." });
+        }
+        notebook.documents.push({
             fileName: req.file.originalname,
-            text: pdf.text
+            text: extractedText.slice(0, maxContextLength)
         });
-
-        console.log(`Added ${req.file.originalname}. Total docs: ${currentSession.documents.length}`);
 
         // Generate Suggestions: STATIC now, per requirements (Never call AI during PDF upload)
         const suggestions = [
@@ -118,28 +146,24 @@ app.post("/upload", upload.single("pdf"), async (req, res) => {
 
         return res.json({
             success: true,
+            notebookId: notebook.id,
             fileName: req.file.originalname,
             // Return simple list of file names
-            allFiles: currentSession.documents.map(d => d.fileName),
+            allFiles: notebook.documents.map(d => d.fileName),
             suggestions,
             message: "PDF Processed."
         });
 
     } catch (err) {
-        console.error("Endpoint Error:", err);
-        const statusCode = err.status || 500;
-        res.status(statusCode).json({
-            error: statusCode === 429
-                ? "Too Many Requests. Please wait 30-60 seconds and try again."
-                : "Processing failed: " + err.message
-        });
+        console.error("PDF parsing failed:", err.name);
+        res.status(422).json({ error: "This PDF could not be read. Check that it opens and is unlocked." });
     }
 });
 
-app.post("/chat", async (req, res) => {
+app.post("/chat", requireSources, async (req, res) => {
     try {
         const { message } = req.body;
-        const context = getCombinedContext();
+        const context = getCombinedContext(req.notebook);
 
         if (!context) {
             return res.status(400).json({ error: "No documents loaded. Please upload a PDF first." });
@@ -184,9 +208,9 @@ Rules:
     }
 });
 
-app.post("/briefing", async (req, res) => {
+app.post("/briefing", requireSources, async (req, res) => {
     try {
-        const context = getCombinedContext();
+        const context = getCombinedContext(req.notebook);
         if (!context) return res.status(400).json({ error: "No PDF loaded" });
 
         console.log(`[BRIEFING] Generating for context length: ${context.length} chars...`);
@@ -227,12 +251,15 @@ Rules:
     }
 });
 
-app.post("/quiz", async (req, res) => {
+app.post("/quiz", requireSources, async (req, res) => {
     try {
         const { numQuestions = 10 } = req.body; // Default to 10
-        const count = parseInt(numQuestions) || 10;
+        const count = Number(numQuestions);
+        if (!Number.isInteger(count) || count < 1 || count > 20) {
+            return res.status(422).json({ error: "Enter a whole number between 1 and 20." });
+        }
 
-        const context = getCombinedContext();
+        const context = getCombinedContext(req.notebook);
         if (!context) return res.status(400).json({ error: "No PDF loaded" });
 
         console.log(`[QUIZ] Generating ${count} questions for context length: ${context.length} chars...`);
@@ -370,6 +397,18 @@ app.post("/generate-image", async (req, res) => {
     }
 });
 
-app.listen(port, () => {
-    console.log(`🧠 NotebookCW Server running at http://localhost:${port}`);
+app.use((error, _req, res, next) => {
+    if (!(error instanceof multer.MulterError)) return next(error);
+    if (error.code === "LIMIT_FILE_SIZE") {
+        return res.status(413).json({ error: "Choose a PDF smaller than 10 MB." });
+    }
+    return res.status(400).json({ error: "Upload one PDF at a time." });
 });
+
+if (require.main === module) {
+    app.listen(port, () => {
+        console.log("NotebookCW server listening on port " + port);
+    });
+}
+
+module.exports = app;
