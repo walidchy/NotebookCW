@@ -4,6 +4,7 @@
   "description": "Backend for PDF summarizer using Node.js and Express",
   "main": "server.js",
   "scripts": {
+    "start": "node server.js",
     "walid7": "nodemon server.js"
   },
   "dependencies": {
