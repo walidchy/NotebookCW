@@ -1,20 +1,24 @@
-require("dotenv").config();
+const path = require("node:path");
+require("dotenv").config({ path: path.join(__dirname, ".env") });
 const express = require("express");
 const multer = require("multer");
 const pdfParse = require("pdf-parse");
 const cors = require("cors");
 const Groq = require("groq-sdk");
 const { createNotebook, getNotebook } = require("./notebooks");
+const { installHostedApp } = require("./hosted");
 
 const app = express();
 const port = Number(process.env.PORT) || 5000;
+const serveApp = require.main === module && process.argv.includes("--serve-app");
 
-app.use(cors());
-app.use(express.json());
 app.use((_req, res, next) => {
     res.set("Cache-Control", "no-store");
     next();
 });
+const host = serveApp ? installHostedApp(app) : undefined;
+if (!serveApp) app.use(cors());
+app.use(express.json());
 
 const maximumDocumentBytes = 10 * 1024 * 1024;
 const maximumDocuments = 8;
@@ -88,7 +92,7 @@ async function callGroqWithRetry(messages, model, jsonMode = false, retries = 3)
 
 
 // DIAGNOSTIC ENDPOINT
-app.get("/test-ai", async (req, res) => {
+if (!serveApp) app.get("/test-ai", async (req, res) => {
     try {
         console.log("Testing AI Model Connection (Groq)...");
         const completion = await callGroqWithRetry(
@@ -200,7 +204,7 @@ Rules:
         return res.json({ answer });
 
     } catch (err) {
-        console.error("Groq Error:", err);
+        console.error("Groq request failed:", err.name);
         const statusCode = err.status || 500;
         res.status(statusCode).json({
             error: "AI processing failed."
@@ -244,9 +248,9 @@ Rules:
         return res.json({ briefing });
 
     } catch (err) {
-        console.error("[BRIEFING ERROR]", err);
+        console.error("[BRIEFING ERROR]", err.name);
         res.status(500).json({
-            error: "Briefing failed: " + err.message
+            error: "Could not generate a briefing. Try again."
         });
     }
 });
@@ -304,19 +308,19 @@ app.post("/quiz", requireSources, async (req, res) => {
                 quiz = parsed.questions;
             } else {
                 // fallback if it's just a single object or something else
-                console.error("Unexpected JSON structure for quiz:", parsed);
+                console.error("Unexpected JSON structure for quiz.");
             }
         } catch (e) {
-            console.error("Failed to parse Quiz JSON", e);
-            return res.status(500).json({ error: "Failed to generate valid quiz JSON: " + e.message });
+            console.error("Failed to parse quiz JSON:", e.name);
+            return res.status(500).json({ error: "The AI service returned an invalid quiz. Try again." });
         }
 
         return res.json({ quiz });
 
     } catch (err) {
-        console.error("[QUIZ ERROR]", err);
+        console.error("[QUIZ ERROR]", err.name);
         res.status(500).json({
-            error: "Quiz failed: " + err.message
+            error: "Could not generate a quiz. Try again."
         });
     }
 });
@@ -328,8 +332,6 @@ app.post("/generate-image", async (req, res) => {
         if (!prompt) {
             return res.status(400).json({ error: "Prompt is required" });
         }
-
-        console.log(`[IMAGE GEN] Generating for prompt: "${prompt}"...`);
 
         const response = await fetch("https://subnp.com/api/free/generate", {
             method: "POST",
@@ -375,7 +377,7 @@ app.post("/generate-image", async (req, res) => {
                             errorMessage = data.message || data.error || "Subnp service error";
                         }
                     } catch (e) {
-                        console.warn("[IMAGE GEN] JSON parse error on chunk", e.message);
+                        console.warn("[IMAGE GEN] JSON parse error on chunk", e.name);
                     }
                 }
             }
@@ -383,16 +385,15 @@ app.post("/generate-image", async (req, res) => {
         }
 
         if (imageUrl) {
-            console.log(`[IMAGE GEN] Success: ${imageUrl}`);
             return res.json({ imageUrl });
         } else {
             throw new Error(errorMessage || "Failed to generate image URL from stream.");
         }
 
     } catch (err) {
-        console.error("[IMAGE GEN ERROR]", err);
+        console.error("[IMAGE GEN ERROR]", err.name);
         res.status(500).json({
-            error: "Image generation failed: " + err.message
+            error: "Could not generate an image. Try again."
         });
     }
 });
@@ -406,7 +407,7 @@ app.use((error, _req, res, next) => {
 });
 
 if (require.main === module) {
-    app.listen(port, () => {
+    app.listen(port, host, () => {
         console.log("NotebookCW server listening on port " + port);
     });
 }

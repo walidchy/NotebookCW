@@ -29,6 +29,12 @@ The server holds sources in memory for one hour of inactivity and clears them on
 
 API clients receive a `notebookId` from `POST /upload`. Send it as `X-Notebook-ID` on subsequent uploads and on source listing, chat, briefing, and quiz requests. Keep the ID private because it grants access to that notebook.
 
+## Deploy a private instance
+
+Use a persistent Node.js 22 or 24 web service with HTTPS and a single instance. Set the build command to `npm run build` and the start command to `npm start` from the repository root. Express serves the React build and API on the same origin. Leave `REACT_APP_API_URL` unset. The health check path is `/health`.
+
+Set `GROQ_API_KEY`, `NOTEBOOK_ORIGIN` (the exact HTTPS origin, such as `https://notebook.example.com`), and a strong unique `NOTEBOOK_ACCESS_PASSWORD` in the host's environment. The username is `notebook`. The host can set `PORT`. Direct API clients sending POST requests must include the configured origin in the `Origin` header. If you need localhost for a smoke test, use `http://127.0.0.1:5000` as the origin and a separate test password.
+
 ## Checks
 
 Run `npm test` from `backend` to verify notebook isolation with synthetic PDFs. From `frontend`, run `npm test -- --watchAll=false` and `npm run build`.
