@@ -16,8 +16,8 @@ app.use((_req, res, next) => {
     res.set("Cache-Control", "no-store");
     next();
 });
-const host = serveApp ? installHostedApp(app) : undefined;
-if (!serveApp) app.use(cors());
+const host = serveApp ? installHostedApp(app) : "127.0.0.1";
+if (!serveApp) app.use(cors({ origin: ["http://localhost:3000", "http://127.0.0.1:3000"] }));
 app.use(express.json());
 
 const maximumDocumentBytes = 10 * 1024 * 1024;
@@ -28,11 +28,15 @@ const upload = multer({
     limits: { fileSize: maximumDocumentBytes, files: 1 }
 });
 
-// Initialize Groq
-// Defaults to process.env.GROQ_API_KEY
-const groq = new Groq({
-    apiKey: process.env.GROQ_API_KEY
-});
+const key = process.env.GROQ_API_KEY?.trim();
+const groq = key ? new Groq({ apiKey: key }) : null;
+
+function requireAI(req, res, next) {
+    if (!groq) return res.status(503).json({
+        error: "AI is unavailable. Set GROQ_API_KEY in backend/.env and restart the API."
+    });
+    next();
+}
 
 function cleanAIResponse(text) {
     return text.replace(/```json/g, "").replace(/```/g, "").trim();
@@ -92,21 +96,7 @@ async function callGroqWithRetry(messages, model, jsonMode = false, retries = 3)
 
 
 // DIAGNOSTIC ENDPOINT
-if (!serveApp) app.get("/test-ai", async (req, res) => {
-    try {
-        console.log("Testing AI Model Connection (Groq)...");
-        const completion = await callGroqWithRetry(
-            [{ role: "user", content: "Hello, are you working?" }],
-            "llama-3.1-8b-instant"
-        );
-        const text = completion.choices[0]?.message?.content || "";
-        console.log("AI Connection Success:", text);
-        return res.json({ success: true, message: text, model: "llama-3.1-8b-instant" });
-    } catch (err) {
-        console.error("AI Connection Failed:", err);
-        return res.status(503).json({ error: "Could not reach the configured AI service." });
-    }
-});
+if (!serveApp) app.get("/health", (_req, res) => res.json({ ok: true, ai: Boolean(groq) }));
 
 app.get("/sources", (req, res) => {
     const notebook = getNotebook(req.get("X-Notebook-ID"));
@@ -164,7 +154,7 @@ app.post("/upload", upload.single("pdf"), async (req, res) => {
     }
 });
 
-app.post("/chat", requireSources, async (req, res) => {
+app.post("/chat", requireSources, requireAI, async (req, res) => {
     try {
         const { message } = req.body;
         const context = getCombinedContext(req.notebook);
@@ -212,7 +202,7 @@ Rules:
     }
 });
 
-app.post("/briefing", requireSources, async (req, res) => {
+app.post("/briefing", requireSources, requireAI, async (req, res) => {
     try {
         const context = getCombinedContext(req.notebook);
         if (!context) return res.status(400).json({ error: "No PDF loaded" });
@@ -255,7 +245,7 @@ Rules:
     }
 });
 
-app.post("/quiz", requireSources, async (req, res) => {
+app.post("/quiz", requireSources, requireAI, async (req, res) => {
     try {
         const { numQuestions = 10 } = req.body; // Default to 10
         const count = Number(numQuestions);
