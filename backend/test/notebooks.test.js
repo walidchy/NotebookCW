@@ -2,7 +2,7 @@ const assert = require("node:assert/strict");
 const { once } = require("node:events");
 const { test } = require("node:test");
 
-process.env.GROQ_API_KEY = "local-test-fixture";
+process.env.GROQ_API_KEY = "";
 const app = require("../server");
 
 function textPdf(text) {
@@ -64,6 +64,10 @@ test("uploaded sources belong to the notebook that received them", async (contex
         assert.equal(response.headers.get("Cache-Control"), "no-store");
         assert.deepEqual(await response.json(), { allFiles: files });
     }
+
+    const unavailable = await fetch(origin + "/briefing", { method: "POST", headers: headers(first.notebookId) });
+    assert.equal(unavailable.status, 503);
+    assert.match((await unavailable.json()).error, /GROQ_API_KEY/);
 
     const expired = await fetch(origin + "/briefing", { method: "POST", headers: headers("unknown") });
     assert.equal(expired.status, 410);

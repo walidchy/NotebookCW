@@ -4,14 +4,18 @@ A workspace for studying PDFs in your browser. Upload sources, ask questions in 
 
 ## Run locally
 
-Use Node.js with npm and a Groq API key. Install dependencies and start the API from the repository root.
+Use Git, Node.js 22 or 24 and npm. You can upload PDFs and check notebook isolation without an API key.
+
+From a new terminal:
 
 ```sh
-cd backend
+git clone https://github.com/walidchy/NotebookCW.git
+cd NotebookCW/backend
 npm ci
+npm start
 ```
 
-Create `backend/.env` with `GROQ_API_KEY=your_key_here`, then run `npm start` in that directory. The API listens on port 5000.
+Check [API health](http://127.0.0.1:5000/health). To enable chat, briefings and quizzes, copy [the template](backend/.env.example) to `backend/.env`, set `GROQ_API_KEY` and restart the API. Keep this key on the server.
 
 In a second terminal, start the React app from the repository root.
 
@@ -21,7 +25,7 @@ npm ci
 npm start
 ```
 
-Open [localhost:3000](http://localhost:3000). The development server proxies API requests to port 5000. For a production build, serve the API on the same origin or set `REACT_APP_API_URL` to your API origin before running `npm run build`.
+Open [localhost:3000](http://localhost:3000). The development server proxies API requests to port 5000. For a production build, serve the API on the same origin using the private deployment instructions below.
 
 The first PDF upload creates a private notebook ID. Reloading the tab restores the source list while the server session is active. Chat messages, briefings, and quizzes live in the current page. Use a text-based PDF up to 10 MB, with up to eight sources in a notebook. Requests use at most 20,000 characters of source context.
 
