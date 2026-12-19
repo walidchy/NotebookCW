@@ -39,6 +39,12 @@ The server holds sources in memory for one hour of inactivity and clears them on
 
 API clients receive a `notebookId` from `POST /upload`. Send it as `X-Notebook-ID` on subsequent uploads and on source listing, chat, briefing, and quiz requests. Keep the ID private because it grants access to that notebook.
 
+## Where study data lives
+
+The browser keeps a notebook identifier in session storage. The API stores the current sources in memory and expires idle notebooks after an hour. Restarting the process clears that memory. Keep your original PDFs. Only use documents you can share with the configured inference provider when requesting generated content.
+
+[Question composer](https://walidchyboub.com/projects/notebookcw/#screen/2)
+
 ## Deploy a private instance
 
 Use a persistent Node.js 22 or 24 web service with HTTPS and a single instance. Set the build command to `npm run build` and the start command to `npm start` from the repository root. Express serves the React build and API on the same origin. Leave `REACT_APP_API_URL` unset. The health check path is `/health`.
