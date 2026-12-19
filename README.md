@@ -2,6 +2,12 @@
 
 A workspace for studying PDFs in your browser. Upload sources, ask questions in chat, generate a briefing, or create a multiple-choice quiz. The image generator is also available from the sidebar.
 
+## Inspect a notebook
+
+Add two short sample PDFs and draft a question that depends on both. The screenshots show the source count and draft prompt. Generating an answer requires the configured service.
+
+![Two PDF sources and a draft question](docs/screenshots/question.webp)
+
 ## Run locally
 
 Use Git, Node.js 22 or 24 and npm. You can upload PDFs and check notebook isolation without an API key.
