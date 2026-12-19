@@ -1,6 +1,4 @@
-
-backend/node_modules
-frontend/node_modules
+node_modules/
 /.pnp
 .pnp.js
 .env
@@ -11,8 +9,13 @@ frontend/dist/
 Thumbs.db
 .vscode/
 *.log
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
 
+.env.*
+!.env.example
+*.pem
+*.key
+coverage/
+*.pdf
+!**/fixtures/*.pdf
+playwright-report/
+test-results/
