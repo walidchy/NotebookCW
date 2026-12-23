@@ -6,7 +6,7 @@ Ask your PDFs, get a one-page briefing or take a quiz. Every statement names the
 
 ![An answer about two PDFs. The page it cites is open beside it, with the supporting sentence highlighted](docs/screenshots/answer.webp)
 
-[Try the sample notebook](#try-the-sample-notebook) · [Run locally](#run-locally) · [How answers are checked](#how-answers-are-checked) · [Case study](https://walidchyboub.com/projects/notebookcw/)
+[Live demo](https://walidchyboub.com/demos/notebookcw/) · [Run locally](#run-locally) · [How answers are checked](#how-answers-are-checked) · [Case study](https://walidchyboub.com/projects/notebookcw/)
 
 ## What it does
 
@@ -26,7 +26,7 @@ The pictures show the sample notebook. Its two PDFs and its answers were written
 
 ## Try the sample notebook
 
-The sample needs no API key and no server. Start the web app and select **Open the sample notebook**.
+The [live demo](https://walidchyboub.com/demos/notebookcw/) holds two PDFs with prepared answers. The same notebook is in the app, without an API key or a server: start the web app and select **Open the sample notebook**.
 
 ```sh
 git clone https://github.com/walidchy/NotebookCW.git
@@ -94,6 +94,7 @@ Requests that change something must come from that address. For a public service
 | `npm test` | `frontend` | The notebook, and every citation of the sample against its PDF |
 | `npm run test:browser` | `frontend` | The whole app in Chromium on a desktop and a phone. Run `npx playwright install chromium` once. |
 | `npm run lint` | `frontend` | Code style |
+| `npm run build:demo` | `frontend` | Builds the public demo in `dist-demo`, with the sample notebook only |
 
 `node tools/sample/print.mjs` prints the two sample PDFs again after a change to their pages in `tools/sample`.
 

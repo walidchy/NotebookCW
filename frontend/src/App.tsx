@@ -11,6 +11,7 @@ import { Reader } from './components/Reader';
 import { sections, type SectionId } from './components/sections';
 import { Sources } from './components/Sources';
 import { Welcome } from './components/Welcome';
+import { demo, setupGuide } from './demo';
 import type { Place } from './types';
 import { useNotebook } from './useNotebook';
 
@@ -63,13 +64,13 @@ export default function App() {
   }, [railOpen]);
 
   const addFiles = (files: File[]) => {
-    if (busy || !files.length) return;
+    if (busy || demo || !files.length) return;
     if (sample) setPlace(null);
     void add(files);
   };
 
   const followDrag = (step: number) => (event: React.DragEvent) => {
-    if (!carriesFiles(event)) return;
+    if (demo || !carriesFiles(event)) return;
     depth.current = Math.max(0, depth.current + step);
     setDragging(depth.current > 0);
   };
@@ -123,7 +124,9 @@ export default function App() {
               {sample && (
                 <p className="sample-bar">
                   <span>Sample notebook. Its answers were written in advance.</span>
-                  <button type="button" className="link" onClick={() => { setPlace(null); leaveSample(); }}>Leave it</button>
+                  {demo
+                    ? <a className="link" href={setupGuide}>Run it with your PDFs</a>
+                    : <button type="button" className="link" onClick={() => { setPlace(null); leaveSample(); }}>Leave it</button>}
                 </p>
               )}
               {sections.map(({ id }) => {

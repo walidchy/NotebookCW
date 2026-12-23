@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { ApiError, hasNotebook, liveStudy, rememberNotebook, requestApi, session } from './api';
 import { dropAllFiles, dropFile, getFile, keepFile } from './files';
+import { demo } from './demo';
 import { forgetKept } from './keep';
 import { drawCover } from './pdf/document';
 import { sampleName, sampleSources, sampleStudy } from './sample/study';
@@ -31,7 +32,7 @@ function arrange({ tones }: Shelf, sources: Source[]): Shelf {
   return { sources, tones: kept };
 }
 
-const startsWithSample = () => session.read(sampleKey) === '1';
+const startsWithSample = () => demo || session.read(sampleKey) === '1';
 const emptyShelf: Shelf = { sources: [], tones: {} };
 
 export interface Adding { index: number; total: number; name: string }
@@ -40,7 +41,7 @@ export interface Adding { index: number; total: number; name: string }
 export function useNotebook(report: (error: Error | null) => void) {
   const [shelf, setSources] = useReducer(arrange, emptyShelf, (shelf) => (startsWithSample() ? arrange(shelf, sampleSources) : shelf));
   const [sample, setSample] = useState(startsWithSample);
-  const [name, setName] = useState(() => session.read(nameKey));
+  const [name, setName] = useState(() => session.read(nameKey) || (demo ? sampleName : ''));
   const [restoring, setRestoring] = useState(() => !startsWithSample() && hasNotebook());
   const [adding, setAdding] = useState<Adding | null>(null);
   const [covers, setCovers] = useState<Record<string, string>>({});

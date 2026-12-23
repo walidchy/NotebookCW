@@ -5,6 +5,7 @@ node_modules/
 backend/uploads/
 
 frontend/dist/
+frontend/dist-demo/
 .DS_Store
 Thumbs.db
 .vscode/

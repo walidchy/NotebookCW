@@ -1,4 +1,5 @@
 import { FileText, Plus, Trash2 } from 'lucide-react';
+import { demo, setupGuide } from '../demo';
 import { titleOf } from '../text/citations';
 import type { Place } from '../types';
 import { maximumSources, type Notebook } from '../useNotebook';
@@ -54,10 +55,12 @@ export function Sources({ notebook, busy, reading, onOpen, onChoose }: Props) {
         )}
       </ol>
       {restoring && <p className="rail-note" role="status">Opening your notebook…</p>}
-      <button type="button" className="outlined" disabled={busy || (!sample && sources.length >= maximumSources)} onClick={onChoose}>
-        <Plus aria-hidden="true" size={18} />
-        {sample ? 'Add your own PDFs' : 'Add PDFs'}
-      </button>
+      {demo ? <a className="outlined" href={setupGuide}><Plus aria-hidden="true" size={18} />Use your own PDFs</a> : (
+        <button type="button" className="outlined" disabled={busy || (!sample && sources.length >= maximumSources)} onClick={onChoose}>
+          <Plus aria-hidden="true" size={18} />
+          {sample ? 'Add your own PDFs' : 'Add PDFs'}
+        </button>
+      )}
       {!sample && <p className="rail-note">Your PDFs stay in this browser. The server keeps their text for one hour.</p>}
     </aside>
   );
