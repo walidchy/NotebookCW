@@ -8,5 +8,6 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   hooks.configs.flat.recommended,
-  { files: ['**/*.{ts,tsx}'], languageOptions: { globals: globals.browser } },
+  { files: ['src/**/*.{ts,tsx}'], languageOptions: { globals: globals.browser } },
+  { files: ['e2e/**', '*.config.*'], languageOptions: { globals: globals.node } },
 );
