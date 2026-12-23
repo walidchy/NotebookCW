@@ -12,7 +12,7 @@ const { readQuiz } = require("./quiz");
 const { readPages } = require("./pdf");
 const { makePicture } = require("./pictures");
 const { createNotebook, getNotebook } = require("./notebooks");
-const { installHostedApp } = require("./hosted");
+const { answerNotFound, installHostedApp } = require("./hosted");
 
 const app = express();
 const port = Number(process.env.PORT) || 5000;
@@ -162,6 +162,8 @@ app.post("/generate-image", async (req, res) => {
         fail(res, 502, "The picture service did not answer. Try again.");
     }
 });
+
+answerNotFound(app);
 
 app.use((error, _req, res, _next) => {
     if (error.code === "LIMIT_FILE_SIZE") return fail(res, 413, "Choose a PDF smaller than 10 MB.");

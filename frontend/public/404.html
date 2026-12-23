@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Page not found · NotebookCW</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      try { document.documentElement.dataset.theme = localStorage.getItem('notebookcw.theme') || ''; } catch (error) { /* The device decides. */ }
+    </script>
+    <style>
+      :root { color-scheme: light; --paper: #fff; --well: #e8ebf0; --ink: #12151c; --muted: #596173; --line: #dfe3ea }
+      :root[data-theme=dark] { color-scheme: dark; --paper: #14171d; --well: #090b0e; --ink: #eceff5; --muted: #9ea7b8; --line: #292e38 }
+      @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { color-scheme: dark; --paper: #14171d; --well: #090b0e; --ink: #eceff5; --muted: #9ea7b8; --line: #292e38 } }
+      * { box-sizing: border-box; margin: 0 }
+      body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 46%); min-height: 100dvh; background: var(--paper); color: var(--ink); font: 400 1.125rem/1.55 "Mona Sans", system-ui, sans-serif }
+      main { align-self: center; max-width: 34rem; margin-inline-start: auto; padding: 40px clamp(24px, 6vw, 88px) 40px 24px }
+      h1 { font-size: clamp(2.1rem, 1.3rem + 2.6vw, 3.4rem); font-weight: 750; line-height: 1.02; letter-spacing: -.035em; text-wrap: balance }
+      p { margin-top: 18px; color: var(--muted) }
+      a { display: inline-block; margin-top: 28px; padding: 13px 20px; border-radius: 10px; background: var(--ink); color: var(--paper); font-size: 1rem; font-weight: 600; line-height: 1.2; text-decoration: none }
+      a:focus-visible { outline: 2px solid #2563d9; outline-offset: 3px }
+      figure { display: grid; grid-template-rows: 1fr auto; border-inline-start: 1px solid var(--line); background: var(--well) }
+      .sheet { place-self: center; width: min(58%, 340px); aspect-ratio: 210 / 297; padding: 11%; background: #fff; box-shadow: 0 0 0 1px #12151c14, 0 8px 28px #12151c21 }
+      .sheet i { display: block; height: 7px; margin-bottom: 12px; border-radius: 2px; background: #e4e8ef }
+      .sheet i:nth-child(4n) { width: 62%; margin-bottom: 30px }
+      figcaption { padding: 14px; border-top: 1px solid var(--line); background: var(--paper); font-size: .9375rem; text-align: center }
+      @media (max-width: 760px) { body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(300px, 1fr) } main { margin: 0; padding: 48px 24px } figure { border: 0; border-top: 1px solid var(--line) } .sheet { width: 150px; margin-block: 28px } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>This page is not in the notebook.</h1>
+      <p>The address may be old or mistyped. Your PDFs are where you left them.</p>
+      <a href="/">Open NotebookCW</a>
+    </main>
+    <figure aria-hidden="true">
+      <div class="sheet"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <figcaption>Page 404 of 403</figcaption>
+    </figure>
+  </body>
+</html>

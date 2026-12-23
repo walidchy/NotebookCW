@@ -3,11 +3,13 @@ const { existsSync } = require("node:fs");
 const path = require("node:path");
 const express = require("express");
 
+const defaultBuild = path.resolve(__dirname, "../frontend/dist");
+
 function hash(value) {
     return createHash("sha256").update(value).digest();
 }
 
-function installHostedApp(app, buildDirectory = path.resolve(__dirname, "../frontend/dist")) {
+function installHostedApp(app, buildDirectory = defaultBuild) {
     const password = process.env.NOTEBOOK_ACCESS_PASSWORD;
     const configuredOrigin = process.env.NOTEBOOK_ORIGIN ?? "";
     let origin;
@@ -38,10 +40,22 @@ function installHostedApp(app, buildDirectory = path.resolve(__dirname, "../fron
         }
         next();
     });
+    // Vite puts a hash in the name of every file under assets, so a browser can keep them.
+    const assets = path.join(buildDirectory, "assets") + path.sep;
     app.use(express.static(buildDirectory, {
-        setHeaders: res => res.setHeader("Cache-Control", "private, no-cache"),
+        setHeaders: (res, file) => res.setHeader("Cache-Control", file.startsWith(assets) ? "private, max-age=31536000, immutable" : "private, no-cache"),
     }));
     if (localHttp) return origin.hostname === "[::1]" ? "::1" : "127.0.0.1";
 }
 
-module.exports = { installHostedApp };
+// Comes after all routes. A browser gets the page, everything else gets JSON.
+function answerNotFound(app, buildDirectory = defaultBuild) {
+    const page = path.join(buildDirectory, "404.html");
+    app.use((req, res) => {
+        res.status(404);
+        if (req.accepts(["json", "html"]) === "html" && existsSync(page)) return res.sendFile(page);
+        res.json({ error: "There is nothing at this address." });
+    });
+}
+
+module.exports = { installHostedApp, answerNotFound };
