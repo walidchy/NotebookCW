@@ -78,7 +78,7 @@ button.source:hover { background: color-mix(in srgb, var(--ink) 5%, transparent)
 .prose pre code { padding: 0; background: none }
 .prose blockquote { padding-inline-start: 16px; border-inline-start: 2px solid var(--line-strong) }
 .table-scroll { overflow-x: auto }
-.prose table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: .9375rem; line-height: 1.5 }
+.prose table { width: 100%; min-width: 430px; border-collapse: collapse; font-size: .9375rem; line-height: 1.5 }
 .prose :is(th, td) { padding: 10px 14px 10px 0; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top }
 .prose th { border-bottom-color: var(--ink); font-weight: 650 }
 .prose td:first-child { color: var(--muted); white-space: nowrap }
