@@ -1,66 +1,104 @@
 # NotebookCW
 
-A study notebook for your PDFs, drawn as a French-ruled school exercise book. Add your lessons, write questions about them, get a one-page briefing or take a quiz that is corrected in red and marked out of 20. A fourth section makes illustrations for your notes.
+[![CI](https://github.com/walidchy/NotebookCW/actions/workflows/ci.yml/badge.svg)](https://github.com/walidchy/NotebookCW/actions/workflows/ci.yml)
 
-## Inside the notebook
+Ask your PDFs, get a one-page briefing or take a quiz. Every statement names the page it comes from, and one click opens that page with the sentence marked.
 
-Name the notebook on its label, then add PDFs with the button or drop them on the page. Each source shows its page count and opening words and can be removed. Your questions are written in ink and the answers are printed below them.
+![An answer about two PDFs. The page it cites is open beside it, with the supporting sentence highlighted](docs/screenshots/answer.webp)
 
-![A handwritten question with a printed answer](docs/screenshots/question.webp)
+[Try the sample notebook](#try-the-sample-notebook) · [Run locally](#run-locally) · [How answers are checked](#how-answers-are-checked) · [Case study](https://walidchyboub.com/projects/notebookcw/)
 
-Hand in a quiz to see the red marks. Answers are matched to an option by text or letter. A question whose answer matches no option is left out of the grade.
+## What it does
 
-![A corrected quiz with a grade of 16 out of 20](docs/screenshots/quiz.webp)
+- **Questions.** Answers use only your PDFs. Hover over a page number to read the passage, or select it to open the page.
+- **Briefing.** The main argument, the points to remember and the key terms on one page. Copy it, print it or download it as Markdown.
+- **Quiz.** Five to twenty questions, marked out of 20. Each answer comes with its reason and its page.
+- **Sources.** Up to eight PDFs, each with its own number and colour. Every citation repeats them.
 
-The answer and quiz in these pictures are sample text. Generating your own needs the configured service.
+| | |
+| --- | --- |
+| ![A briefing with key points and page numbers](docs/screenshots/briefing.webp) | ![A quiz result of 16 out of 20 beside the page that explains a wrong answer](docs/screenshots/result.webp) |
+| ![A quiz question with four options](docs/screenshots/quiz.webp) | ![A comparison of two sources in the dark theme](docs/screenshots/compare.webp) |
 
-## Run locally
+![An answer, the reader, a briefing and a quiz on a phone](docs/screenshots/phone.webp)
 
-Use Git, Node.js 22 or 24 and npm. You can upload PDFs and check notebook isolation without an API key.
+The pictures show the sample notebook. Its two PDFs and its answers were written for this project.
 
-From a new terminal:
+## Try the sample notebook
+
+The sample needs no API key and no server. Start the web app and select **Open the sample notebook**.
 
 ```sh
 git clone https://github.com/walidchy/NotebookCW.git
-cd NotebookCW/backend
+cd NotebookCW/frontend
 npm ci
 npm start
 ```
 
-Check [API health](http://127.0.0.1:5000/health). To enable chat, briefings and quizzes, copy [the template](backend/.env.example) to `backend/.env`, set `GROQ_API_KEY` and restart the API. Keep this key on the server.
+Open <http://localhost:3000>. Node.js 22 or 24 is required.
 
-In a second terminal, start the React app from the repository root.
+## Run locally
+
+To use your own PDFs, start the API in a second terminal.
 
 ```sh
-cd frontend
+cd NotebookCW/backend
 npm ci
+cp .env.example .env
 npm start
 ```
 
-Open [localhost:3000](http://localhost:3000). The development server proxies API requests to port 5000. For a production build, serve the API on the same origin using the private deployment instructions below.
+Create a key at [console.groq.com](https://console.groq.com/keys), set `GROQ_API_KEY` in `backend/.env` and restart the API. Without a key, you can add and read PDFs but not ask about them. Check <http://127.0.0.1:5000/health> to see whether the key was found.
 
-The first PDF upload creates a private notebook ID. Reloading the tab restores the source list and the notebook's name while the server session is active. Questions, briefings, quizzes and pictures live in the current page. Use a text-based PDF up to 10 MB, with up to eight sources in a notebook. Requests use at most 20,000 characters of source context.
+The default model is `openai/gpt-oss-20b`. Groq retires models from time to time: set `GROQ_MODEL` to change it. Other models answer in plain JSON mode, so their briefings and quizzes can need a second try.
 
-The server holds sources in memory for one hour of inactivity and clears them on restart. Use a single server instance for this setup. For a multi-instance public deployment, use a shared session store and add access and usage controls. Submit only documents you can send to Groq. Image generation uses the Subnp API.
+A PDF can have up to 10 MB and must contain text. Scanned pages need text recognition first. Pictures come from the free [Subnp](https://subnp.com) service, which this project does not control.
 
-API clients receive a `notebookId` from `POST /upload`. Send it as `X-Notebook-ID` on subsequent uploads and on source listing, removal (`DELETE /sources/:id`), chat, briefing, and quiz requests. Keep the ID private because it grants access to that notebook.
+## How answers are checked
+
+1. The API reads each PDF page by page and numbers the pages.
+2. For a question, it ranks the pages by the words they share with it and sends the best ones, up to 24,000 characters. A briefing and a quiz read an even selection from every source.
+3. The model has to cite each fact as `[source:page]`. The API removes citations of pages that do not exist.
+4. The app looks for the sentence on the cited page that comes closest to the statement and marks it. If no sentence is close, it says so.
+
+This shows you where to look. It does not prove that an answer is right, so read the passage before you rely on it.
 
 ## Where study data lives
 
-The browser keeps a notebook identifier in session storage. The API stores the current sources in memory and expires idle notebooks after an hour. Restarting the process clears that memory. Keep your original PDFs. Only use documents you can share with the configured inference provider when requesting generated content.
+| What | Where | For how long |
+| --- | --- | --- |
+| PDF files | In your browser (IndexedDB) | Until you remove them or the notebook expires |
+| Text of the PDFs | In the memory of the API | One hour without activity, or until it restarts |
+| Questions, briefing, quiz | In the browser tab | Until the tab is closed |
+| Pages chosen for a request | Sent to Groq | Not kept by default, with [some exceptions](https://console.groq.com/docs/your-data) |
 
-[Question composer](https://walidchyboub.com/projects/notebookcw/#screen/2)
+The API gives each notebook a random ID, which the browser sends as `X-Notebook-ID`. Whoever has the ID can open the notebook, so keep it private. Only add documents that you may send to Groq.
 
 ## Deploy a private instance
 
-Use a persistent Node.js 22 or 24 web service with HTTPS and a single instance. Set the build command to `npm run build` and the start command to `npm start` from the repository root. Express serves the React build and API on the same origin. Leave `REACT_APP_API_URL` unset. The health check path is `/health`.
+Use a persistent Node.js service with HTTPS and a single instance, because notebooks live in memory. Run `npm run build` and then `npm start` from the repository root. Express serves the app and the API on one address. The health check path is `/health`.
 
-Set `GROQ_API_KEY`, `NOTEBOOK_ORIGIN` (the exact HTTPS origin, such as `https://notebook.example.com`), and a strong unique `NOTEBOOK_ACCESS_PASSWORD` in the host's environment. The username is `notebook`. The host can set `PORT`. Direct API clients sending POST requests must include the configured origin in the `Origin` header. If you need localhost for a smoke test, use `http://127.0.0.1:5000` as the origin and a separate test password.
+Set these variables on the host:
 
-## Checks
+- `GROQ_API_KEY`
+- `NOTEBOOK_ORIGIN`, the exact HTTPS address, such as `https://notebook.example.com`
+- `NOTEBOOK_ACCESS_PASSWORD`, a strong password. The user name is `notebook`.
 
-Run `npm test` from `backend` to verify notebook isolation, accented file names and source removal with synthetic PDFs. From `frontend`, run `npm test -- --watchAll=false` and `npm run build`.
+Requests that change something must come from that address. For a public service, add accounts, usage limits and a shared session store first.
 
-## Typefaces
+## Development
 
-[Playwrite France Moderne](https://github.com/TypeTogether/Playwrite) and [Atkinson Hyperlegible Next](https://www.brailleinstitute.org/freefont/) are served with the app under the SIL Open Font License.
+| Command | Folder | What it checks |
+| --- | --- | --- |
+| `npm test` | `backend` | Uploads, page ranking, citations, quiz checks and access, with a stand-in for Groq |
+| `npm test` | `frontend` | The notebook, and every citation of the sample against its PDF |
+| `npm run test:browser` | `frontend` | The whole app in Chromium on a desktop and a phone. Run `npx playwright install chromium` once. |
+| `npm run lint` | `frontend` | Code style |
+
+`node tools/sample/print.mjs` prints the two sample PDFs again after a change to their pages in `tools/sample`.
+
+The sample summarises published studies by Ebbinghaus, Roediger and Karpicke, Cepeda and others, which its pages list as references.
+
+## Credits
+
+[Mona Sans](https://github.com/github/mona-sans) and [Literata](https://github.com/googlefonts/literata) are used under the SIL Open Font License, icons come from [Lucide](https://lucide.dev), and pages are drawn with [PDF.js](https://mozilla.github.io/pdf.js/).
