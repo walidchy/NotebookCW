@@ -31,6 +31,7 @@ const upload = multer({
 
 const key = process.env.GROQ_API_KEY?.trim();
 const groq = key ? new Groq({ apiKey: key }) : null;
+const model = process.env.GROQ_MODEL?.trim() || "openai/gpt-oss-20b";
 
 function requireAI(req, res, next) {
     if (!groq) return res.status(503).json({
@@ -208,7 +209,7 @@ Rules:
             { role: "system", content: systemInstruction },
             { role: "user", content: userPrompt }
         ],
-            "llama-3.1-8b-instant"
+            model
         );
 
         const answer = completion.choices[0]?.message?.content || "";
@@ -253,7 +254,7 @@ Rules:
             { role: "system", content: systemInstruction },
             { role: "user", content: userPrompt }
         ],
-            "llama-3.1-8b-instant"
+            model
         );
 
         const briefing = completion.choices[0]?.message?.content || "";
@@ -303,7 +304,7 @@ app.post("/quiz", requireSources, requireAI, async (req, res) => {
             { role: "system", content: systemInstruction },
             { role: "user", content: userPrompt }
         ],
-            "llama-3.1-8b-instant",
+            model,
             true // JSON mode
         );
 
