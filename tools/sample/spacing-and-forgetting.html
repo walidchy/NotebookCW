@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spacing and forgetting</title>
+<style>
+  @page { size: A4; margin: 0 }
+  * { box-sizing: border-box; margin: 0 }
+  body { font: 400 10.6pt/1.6 "Hanken Grotesk Variable", sans-serif; color: #16201d }
+  .page { position: relative; width: 210mm; height: 297mm; padding: 22mm 22mm 20mm 62mm; break-after: page; overflow: hidden }
+  .page:last-child { break-after: auto }
+  aside { position: absolute; left: 18mm; top: 22mm; width: 34mm; font-size: 8.4pt; line-height: 1.45; color: #4b5a55 }
+  aside b { display: block; color: #0d6b52; font-size: 34pt; line-height: 1; font-weight: 700; letter-spacing: -.03em; margin-bottom: 3mm }
+  aside p + p { margin-top: 5mm; padding-top: 3mm; border-top: .6pt solid #b9c6c1 }
+  aside strong { display: block; color: #16201d; font-weight: 700 }
+  footer { position: absolute; left: 18mm; right: 22mm; bottom: 11mm; display: flex; justify-content: space-between; font-size: 8pt; color: #4b5a55 }
+  h1 { font-weight: 750; font-size: 27pt; line-height: 1.08; letter-spacing: -.024em; margin-bottom: 7mm; text-wrap: balance }
+  h2 { font-weight: 700; font-size: 13pt; line-height: 1.25; margin: 7mm 0 2mm }
+  p { margin-bottom: 3mm; text-wrap: pretty }
+  .lead { font-size: 13pt; line-height: 1.45; color: #2a3834; margin-bottom: 6mm }
+  figure { margin: 6mm 0 }
+  figcaption { font-size: 8.6pt; color: #4b5a55; margin-top: 2mm }
+  svg text { font-family: "Hanken Grotesk Variable", sans-serif }
+  table { width: 100%; border-collapse: collapse; margin: 5mm 0 6mm; font-size: 10pt }
+  th { text-align: left; font-weight: 700; font-size: 8.6pt; padding: 2mm; background: #dcebe5 }
+  td { padding: 2.4mm 2mm; border-bottom: .6pt solid #b9c6c1; vertical-align: top }
+  td:first-child { font-weight: 650; white-space: nowrap }
+  ul { padding-left: 5mm; margin-bottom: 3mm }
+  li { margin-bottom: 1.2mm }
+  .refs { font-size: 8.6pt; line-height: 1.5; color: #4b5a55 }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <aside><b>1</b><p><strong>Savings</strong>The share of the original effort that relearning no longer needs.</p><p><strong>Example</strong>25 repetitions at first and 20 the second time give savings of 5 out of 25, or 20 percent.</p></aside>
+  <h1>How fast do we forget?</h1>
+  <p class="lead">Most of what we learn in one sitting fades within a day. What remains after that fades much more slowly.</p>
+  <p>In the 1880s, Hermann Ebbinghaus measured forgetting on himself. He learned rows of thirteen meaningless syllables until he could repeat them without a mistake. After a pause, he learned the same rows again and compared the effort.</p>
+  <p>He called the result savings. If relearning takes as long as learning, the savings are zero and everything was forgotten. If no effort is needed, the savings are complete.</p>
+  <figure>
+    <svg viewBox="0 0 560 270" width="100%" role="img" aria-label="Savings after twenty minutes to thirty-one days">
+      <g stroke="#d3deda"><path d="M34 26H556M34 86H556M34 146H556"/></g>
+      <g font-size="10.5" fill="#4b5a55" text-anchor="end"><text x="28" y="30">60%</text><text x="28" y="90">40%</text><text x="28" y="150">20%</text></g>
+      <g id="curve"></g>
+      <path d="M34 206H556" stroke="#16201d" stroke-width="1.3"/>
+    </svg>
+    <figcaption>Savings measured by Ebbinghaus. The pauses on the axis are not drawn to scale.</figcaption>
+  </figure>
+  <p>The loss comes early. After one hour, only 44 percent of the effort was saved. Between the second day and the thirty-first, the value fell from 28 to 21 percent. In 2015, Jaap Murre and Joeri Dros repeated the experiment with one person and found a very similar curve, with less left after 31 days.</p>
+  <footer><span>Spacing and forgetting</span><span>Page 1</span></footer>
+</div>
+
+<div class="page">
+  <aside><b>2</b><p><strong>Spacing effect</strong>The same study time is worth more when it is spread over several days.</p><p><strong>Massed practice</strong>All the study time in one session, often the evening before.</p></aside>
+  <h1>Why spacing works</h1>
+  <p class="lead">Two hours in one evening and four half hours over two weeks cost the same time. The second plan leaves more behind.</p>
+  <figure>
+    <svg viewBox="0 0 560 170" width="100%" role="img" aria-label="Four sessions in one evening compared with four sessions over two weeks">
+      <g font-size="12" font-weight="650" fill="#16201d"><text x="0" y="16">One evening</text><text x="0" y="100">Four days</text></g>
+      <g id="plans"></g>
+    </svg>
+    <figcaption>The same two hours, massed and spaced. Each block is half an hour.</figcaption>
+  </figure>
+  <p>This is called the spacing effect, and it is one of the most studied results in the psychology of learning. A review published in 2006 gathered 839 measurements from 317 experiments, which had appeared in 184 articles. It found that the best pause between two sessions grows with the time you need to remember.</p>
+  <h2>What happens during the pause</h2>
+  <p>When you return to a lesson after a few days, part of it has faded. Bringing it back takes effort, and many researchers think that this effort is what makes the memory stronger. Repeating a page a minute later needs no effort, so it adds little.</p>
+  <p>A pause also changes the setting. You meet the same idea in another place, in another mood and after other lessons, which gives you more ways to find it again.</p>
+  <h2>What spacing does not do</h2>
+  <p>Spacing does not make a difficult lesson easy, and it feels less productive than one long session. Expect to have forgotten some of it each time. That is part of the method.</p>
+  <footer><span>Spacing and forgetting</span><span>Page 2</span></footer>
+</div>
+
+<div class="page">
+  <aside><b>3</b><p><strong>Gap</strong>The time between two study sessions on the same lesson.</p><p><strong>Test delay</strong>The time between the last session and the test.</p></aside>
+  <h1>How long should the gap be?</h1>
+  <p class="lead">The best gap depends on the date of the test. The later the test, the longer the gap should be.</p>
+  <p>In 2008, Nicholas Cepeda and his colleagues taught a set of facts to more than 1,350 people. Everyone reviewed the facts once, after a gap of up to three and a half months, and took a final test up to one year later.</p>
+  <p>For every test delay, a longer gap first improved the result and then slowly reduced it. The best gap was about 20 to 40 percent of the delay when the test came after one week. For a test after one year, it was only about 5 to 10 percent of the delay.</p>
+  <table>
+    <tr><th>Test comes after</th><th>Best gap, as a share</th><th>Best gap, in days</th></tr>
+    <tr><td>One week</td><td>About 20 to 40 percent</td><td>1.4 to 2.8 days</td></tr>
+    <tr><td>One year</td><td>About 5 to 10 percent</td><td>18 to 37 days</td></tr>
+  </table>
+  <figure>
+    <svg viewBox="0 0 560 150" width="100%" role="img" aria-label="The best gap for a test after one week">
+      <g id="gap"></g>
+    </svg>
+    <figcaption>For a test one week away, the first review belongs on the second or third day.</figcaption>
+  </figure>
+  <h2>How to use these numbers</h2>
+  <p>Treat them as a direction, not as a rule. They come from learning simple facts with a single review. A long chapter needs several reviews, and the gaps between them can grow: two days, then one week, then one month.</p>
+  <footer><span>Spacing and forgetting</span><span>Page 3</span></footer>
+</div>
+
+<div class="page">
+  <aside><b>4</b><p><strong>In short</strong>Spacing decides when you review. Testing decides how you review.</p><p><strong>Time needed</strong>About two hours in one week, in four short sessions.</p></aside>
+  <h1>A plan for one week</h1>
+  <p class="lead">The exam is on the next Monday. This plan uses four short sessions and ends every one of them with recall.</p>
+  <table>
+    <tr><th>Day</th><th>Session</th><th>Minutes</th></tr>
+    <tr><td>Monday</td><td>Read the lesson once, close it and write down what you remember.</td><td>45</td></tr>
+    <tr><td>Wednesday</td><td>First review. Answer ten questions without looking, then check the answers.</td><td>25</td></tr>
+    <tr><td>Friday</td><td>Second review. Answer the questions that went wrong on Wednesday.</td><td>20</td></tr>
+    <tr><td>Sunday</td><td>Answer all the questions again and reread only the parts you missed.</td><td>30</td></tr>
+  </table>
+  <h2>If you have less time</h2>
+  <p>Keep the days and shorten the sessions. Ten minutes on three days are a better choice than thirty minutes on the last evening, because the pauses do part of the work.</p>
+  <h2>If the exam is months away</h2>
+  <p>Start with the same week. Then review once a month with the same questions. Set the date of the next review when you finish a session, so that the pause is planned and not left to chance.</p>
+  <h2>Sources</h2>
+  <div class="refs">
+    <p>Ebbinghaus, H. (1885). <i>Über das Gedächtnis.</i> Duncker &amp; Humblot.</p>
+    <p>Murre, J. M. J., and Dros, J. (2015). Replication and analysis of Ebbinghaus’ forgetting curve. <i>PLoS ONE</i>, 10(7), e0120644.</p>
+    <p>Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., and Rohrer, D. (2006). Distributed practice in verbal recall tasks. <i>Psychological Bulletin</i>, 132(3), 354–380.</p>
+    <p>Cepeda, N. J., Vul, E., Rohrer, D., Wixted, J. T., and Pashler, H. (2008). Spacing effects in learning. <i>Psychological Science</i>, 19(11), 1095–1102.</p>
+    <p>These notes were written for the NotebookCW sample notebook.</p>
+  </div>
+  <footer><span>Spacing and forgetting</span><span>Page 4</span></footer>
+</div>
+
+<script>
+  const points = [['20 min', 58.2], ['1 hour', 44.2], ['9 hours', 35.8], ['1 day', 33.7], ['2 days', 27.8], ['6 days', 25.4], ['31 days', 21.1]]
+    .map(([label, value], i) => ({ label, value, x: 66 + i * 76, y: 206 - value * 3 }));
+  document.getElementById('curve').innerHTML = `
+    <path d="M${points.map(({ x, y }) => x + ' ' + y).join('L')}L${points.at(-1).x} 206L${points[0].x} 206Z" fill="#dcebe5"/>
+    <path d="M${points.map(({ x, y }) => x + ' ' + y).join('L')}" fill="none" stroke="#0d6b52" stroke-width="3" stroke-linejoin="round"/>
+    ${points.map(({ x, y, label, value }) => `<circle cx="${x}" cy="${y}" r="5" fill="#0d6b52" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y - 12}" text-anchor="middle" font-size="12" font-weight="700" fill="#16201d">${Math.round(value)}%</text><text x="${x}" y="226" text-anchor="middle" font-size="10.5" fill="#4b5a55">${label}</text>`).join('')}`;
+  const line = y => `<path d="M0 ${y}H556" stroke="#8fa39c" stroke-width="1.4"/>`;
+  const days = y => Array.from({ length: 14 }, (_, day) => `<text x="${20 + day * 40}" y="${y + 15}" text-anchor="middle" font-size="9.5" fill="#4b5a55">${day + 1}</text>`).join('');
+  document.getElementById('plans').innerHTML = line(60) + days(60) + line(144) + days(144) +
+    [0, 1, 2, 3].map(i => `<rect x="529" y="${51.4 - i * 8.6}" width="22" height="8" fill="${['#8dbdad', '#5b9c88', '#2f8168', '#0d6b52'][i]}"/>`).join('') +
+    [0, 4, 8, 13].map((day, i) => `<rect x="${9 + day * 40}" y="135.5" width="22" height="8" fill="${['#8dbdad', '#5b9c88', '#2f8168', '#0d6b52'][i]}"/>`).join('');
+  const at = day => 20 + day * 74;
+  document.getElementById('gap').innerHTML = `<rect x="${at(1.4)}" y="34" width="${at(2.8) - at(1.4)}" height="52" fill="#dcebe5"/><path d="M${at(0)} 86H${at(7)}" stroke="#16201d" stroke-width="1.4"/>
+    ${[0, 1, 2, 3, 4, 5, 6, 7].map(day => `<path d="M${at(day)} 82v8" stroke="#16201d"/><text x="${at(day)}" y="106" text-anchor="middle" font-size="10.5" fill="#4b5a55">${day === 0 ? 'Learn' : day === 7 ? 'Test' : 'Day ' + day}</text>`).join('')}
+    <circle cx="${at(0)}" cy="86" r="6" fill="#0d6b52"/><circle cx="${at(7)}" cy="86" r="6" fill="#0d6b52"/><text x="${(at(1.4) + at(2.8)) / 2}" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="#0d6b52">Best gap</text><path d="M${(at(1.4) + at(2.8)) / 2} 60m-7-5 7 8 7-8" fill="none" stroke="#0d6b52" stroke-width="2.6"/>`;
+</script>
+</body>
+</html>

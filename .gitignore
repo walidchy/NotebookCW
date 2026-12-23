@@ -3,7 +3,7 @@ node_modules/
 .pnp.js
 .env
 backend/uploads/
-frontend/build/
+
 frontend/dist/
 .DS_Store
 Thumbs.db
@@ -19,3 +19,6 @@ coverage/
 !**/fixtures/*.pdf
 playwright-report/
 test-results/
+
+# The sample notebook ships with the app
+!frontend/src/sample/*.pdf
