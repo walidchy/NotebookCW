@@ -1,5 +1,6 @@
 import { ArrowUp, CornerDownRight } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useKept } from '../keep';
 import { sampleAnswers } from '../sample/study';
 import { readCitations, withWrittenCitations } from '../text/citations';
 import type { Answer } from '../types';
@@ -31,7 +32,7 @@ function Reply({ reply }: { reply: Answer }) {
 
 export function Ask({ notebook, busy, shown, onReport }: PanelProps) {
   const { sources, sample, study } = notebook;
-  const [entries, setEntries] = useState<Entry[]>([]);
+  const [entries, setEntries] = useKept<Entry[]>('questions', [], (kept) => kept.filter(({ reply }) => reply));
   const [draft, setDraft] = useState('');
   const [waiting, setWaiting] = useState(false);
   const newest = useRef<HTMLElement>(null);

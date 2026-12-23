@@ -23,7 +23,6 @@ export default function App() {
   const [place, setPlace] = useState<Place | null>(null);
   const [railOpen, setRailOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const [round, setRound] = useState(0);
   const depth = useRef(0);
   const picker = useRef<HTMLInputElement>(null);
 
@@ -65,10 +64,7 @@ export default function App() {
 
   const addFiles = (files: File[]) => {
     if (busy || !files.length) return;
-    if (sample) {
-      setPlace(null);
-      setRound((number) => number + 1);
-    }
+    if (sample) setPlace(null);
     void add(files);
   };
 
@@ -83,6 +79,7 @@ export default function App() {
 
   return (
     <CitingContext value={citing}>
+      <title>{notebook.name && !welcome ? `${notebook.name} · NotebookCW` : 'NotebookCW'}</title>
       <div
         className="drop-area"
         onDragEnter={followDrag(1)}
@@ -122,7 +119,7 @@ export default function App() {
             <Header notebook={notebook} section={section} railOpen={railOpen} onSection={go} onRail={() => setRailOpen((state) => !state)} />
             <Sources notebook={notebook} busy={busy} reading={place} onOpen={open} onChoose={choose} />
             <button type="button" className="backdrop" tabIndex={-1} aria-label="Close" onClick={() => { setRailOpen(false); setPlace(null); }} />
-            <main key={round}>
+            <main>
               {sample && (
                 <p className="sample-bar">
                   <span>Sample notebook. Its answers were written in advance.</span>

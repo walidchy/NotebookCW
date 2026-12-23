@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { ApiError, hasNotebook, liveStudy, rememberNotebook, requestApi, session } from './api';
 import { dropAllFiles, dropFile, getFile, keepFile } from './files';
+import { forgetKept } from './keep';
 import { drawCover } from './pdf/document';
 import { sampleName, sampleSources, sampleStudy } from './sample/study';
 import type { Source } from './types';
@@ -86,6 +87,7 @@ export function useNotebook(report: (error: Error | null) => void) {
 
   const leaveSample = useCallback(() => {
     session.write(sampleKey, '');
+    forgetKept();
     setSample(false);
     setSources([]);
     rename('');
@@ -101,6 +103,7 @@ export function useNotebook(report: (error: Error | null) => void) {
 
   const forget = useCallback(() => {
     rememberNotebook('');
+    forgetKept();
     setSources([]);
     void dropAllFiles();
   }, []);

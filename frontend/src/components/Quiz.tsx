@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, Check, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useKept } from '../keep';
 import { gradeQuiz, remark, type Picks } from '../quiz';
 import type { QuizPaper, QuizQuestion } from '../types';
 import { Cited } from './Cited';
@@ -136,16 +137,12 @@ function Result({ paper, picks, onAgain, onNew }: { paper: QuizPaper; picks: Pic
 export function Quiz({ notebook, busy, shown, onReport }: PanelProps) {
   const { sources, study, sample } = notebook;
   const [length, setLength] = useState(10);
-  const [paper, setPaper] = useState<QuizPaper | null>(null);
-  const [picks, setPicks] = useState<Picks>({});
-  const [finished, setFinished] = useState(false);
+  const [{ paper, picks, finished }, setState] = useKept<{ paper: QuizPaper | null; picks: Picks; finished: boolean }>('quiz', { paper: null, picks: {}, finished: false });
   const [round, setRound] = useState(0);
   const [waiting, setWaiting] = useState(false);
 
   const start = (next: QuizPaper | null) => {
-    setPaper(next);
-    setPicks({});
-    setFinished(false);
+    setState({ paper: next, picks: {}, finished: false });
     setRound((number) => number + 1);
   };
 
@@ -162,7 +159,7 @@ export function Quiz({ notebook, busy, shown, onReport }: PanelProps) {
     }
   };
 
-  const [pick] = useState(() => (question: number, choice: number) => setPicks((all) => ({ ...all, [question]: choice })));
+  const pick = useCallback((question: number, choice: number) => setState((all) => ({ ...all, picks: { ...all.picks, [question]: choice } })), [setState]);
 
   if (waiting) return <div className="scroll"><div className="column centered"><Reading>{`Writing ${length} questions`}</Reading></div></div>;
 
@@ -191,7 +188,7 @@ export function Quiz({ notebook, busy, shown, onReport }: PanelProps) {
     <div className="scroll">
       {finished
         ? <Result paper={paper} picks={picks} onAgain={() => start(paper)} onNew={() => start(null)} />
-        : <Play key={round} questions={paper.quiz} picks={picks} shown={shown} onPick={pick} onFinish={() => setFinished(true)} />}
+        : <Play key={round} questions={paper.quiz} picks={picks} shown={shown} onPick={pick} onFinish={() => setState((all) => ({ ...all, finished: true }))} />}
     </div>
   );
 }

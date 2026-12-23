@@ -1,5 +1,6 @@
 import { Download, Printer, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
+import { useKept } from '../keep';
 import { titleOf, withWrittenCitations } from '../text/citations';
 import type { Briefing as BriefingReply } from '../types';
 import { Cited } from './Cited';
@@ -68,7 +69,7 @@ function Paper({ reply }: { reply: BriefingReply }) {
 
 export function Briefing({ notebook, busy, onReport }: PanelProps) {
   const { sources, study } = notebook;
-  const [reply, setReply] = useState<(BriefingReply & { from: string }) | null>(null);
+  const [reply, setReply] = useKept<(BriefingReply & { from: string }) | null>('briefing', null);
   const [waiting, setWaiting] = useState(false);
   const outdated = reply !== null && sources.length > 0 && reply.from !== signature(sources);
 
