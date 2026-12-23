@@ -1,0 +1,99 @@
+:root {
+  color-scheme: light;
+  --paper: #fff;
+  --rail: #f6f7f9;
+  --well: #e8ebf0;
+  --soft: #f0f2f6;
+  --ink: #12151c;
+  --muted: #596173;
+  --line: #dfe3ea;
+  --line-strong: #b9c1ce;
+  --action: #12151c;
+  --on-action: #fff;
+  --focus: #2563d9;
+  --good: #0f7a4d;
+  --bad: #c22f34;
+  --on-tone: #fff;
+  --shade: 0 1px 2px #12151c12, 0 12px 32px #12151c1a;
+  --wide: 108%;
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --paper: #14171d;
+  --rail: #0f1217;
+  --well: #090b0e;
+  --soft: #1e222a;
+  --ink: #eceff5;
+  --muted: #9ea7b8;
+  --line: #292e38;
+  --line-strong: #465062;
+  --action: #eceff5;
+  --on-action: #12151c;
+  --focus: #7fa8ff;
+  --good: #4fc58f;
+  --bad: #f28085;
+  --on-tone: #101319;
+  --shade: 0 1px 2px #0006, 0 12px 32px #0009;
+  --mark-ground: #2b313d;
+}
+
+/* One colour for each source, in a fixed order. Nothing else in the app uses these colours. */
+.tone-1 { --tone: #2563d9 }
+.tone-2 { --tone: #c4520f }
+.tone-3 { --tone: #00826b }
+.tone-4 { --tone: #946400 }
+.tone-5 { --tone: #c92f78 }
+.tone-6 { --tone: #1d7d16 }
+.tone-7 { --tone: #6a4ce2 }
+.tone-8 { --tone: #d0353a }
+.tone-gone { --tone: #697284 }
+:root[data-theme=dark] {
+  .tone-1 { --tone: #7ba6fb }
+  .tone-2 { --tone: #ee9058 }
+  .tone-3 { --tone: #35c0a5 }
+  .tone-4 { --tone: #d5a03a }
+  .tone-5 { --tone: #ee7cb0 }
+  .tone-6 { --tone: #66c15e }
+  .tone-7 { --tone: #a99bff }
+  .tone-8 { --tone: #f08488 }
+  .tone-gone { --tone: #8d96a8 }
+}
+[class*=tone-] { --tint: color-mix(in srgb, var(--tone) 12%, transparent) }
+
+*, *::before, *::after { box-sizing: border-box }
+html { background: var(--paper); color: var(--ink); font: 400 100%/1.55 "Mona Sans Variable", system-ui, sans-serif; -webkit-text-size-adjust: 100% }
+body { margin: 0 }
+h1, h2, h3, p, ol, ul, dl, dd, figure, blockquote, fieldset { margin: 0; padding: 0 }
+ol, ul { list-style: none }
+fieldset { border: 0; min-width: 0 }
+legend { padding: 0 }
+h1, h2, h3 { text-wrap: balance }
+button, input, textarea { font: inherit; color: inherit }
+button { cursor: pointer; border: 0; background: none; padding: 0 }
+button:disabled, [aria-disabled=true] { cursor: default }
+svg { flex: none }
+[hidden] { display: none !important }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px }
+::selection { background: color-mix(in srgb, var(--focus) 28%, transparent) }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+
+.primary, .outlined {
+  display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
+  min-height: 44px; padding: .5rem 1.15rem; border-radius: 10px;
+  font-weight: 600; font-size: .9375rem; line-height: 1.2;
+}
+.primary { background: var(--action); color: var(--on-action) }
+.primary:enabled:hover { background: color-mix(in srgb, var(--action) 86%, var(--paper)) }
+.primary:disabled { background: var(--soft); color: color-mix(in srgb, var(--muted) 80%, transparent) }
+.outlined { border: 1px solid var(--line-strong); background: var(--paper) }
+.outlined:enabled:hover { border-color: var(--ink) }
+.outlined:disabled { color: var(--muted); opacity: .6 }
+.quiet { display: inline-flex; align-items: center; gap: .4rem; min-height: 36px; padding: .3rem .6rem; border-radius: 8px; color: var(--muted); font-size: .875rem; font-weight: 550 }
+.quiet:enabled:hover { background: var(--soft); color: var(--ink) }
+.link { color: inherit; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px }
+.link:enabled:hover { text-decoration-thickness: 2px }
+.icon-button { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 9px; color: var(--muted) }
+.icon-button:enabled:hover { background: var(--soft); color: var(--ink) }
+.icon-button:disabled { opacity: .4 }
+.mark { display: block }
+@media (pointer: coarse) { .icon-button, .quiet { min-width: 44px; min-height: 44px } }
