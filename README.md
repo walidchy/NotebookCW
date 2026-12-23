@@ -1,12 +1,18 @@
 # NotebookCW
 
-A workspace for studying PDFs in your browser. Upload sources, ask questions in chat, generate a briefing, or create a multiple-choice quiz. The image generator is also available from the sidebar.
+A study notebook for your PDFs, drawn as a French-ruled school exercise book. Add your lessons, write questions about them, get a one-page briefing or take a quiz that is corrected in red and marked out of 20. A fourth section makes illustrations for your notes.
 
-## Inspect a notebook
+## Inside the notebook
 
-Add two short sample PDFs and draft a question that depends on both. The screenshots show the source count and draft prompt. Generating an answer requires the configured service.
+Name the notebook on its label, then add PDFs with the button or drop them on the page. Each source shows its page count and opening words and can be removed. Your questions are written in ink and the answers are printed below them.
 
-![Two PDF sources and a draft question](docs/screenshots/question.webp)
+![A handwritten question with a printed answer](docs/screenshots/question.webp)
+
+Hand in a quiz to see the red marks. Answers are matched to an option by text or letter. A question whose answer matches no option is left out of the grade.
+
+![A corrected quiz with a grade of 16 out of 20](docs/screenshots/quiz.webp)
+
+The answer and quiz in these pictures are sample text. Generating your own needs the configured service.
 
 ## Run locally
 
@@ -33,11 +39,11 @@ npm start
 
 Open [localhost:3000](http://localhost:3000). The development server proxies API requests to port 5000. For a production build, serve the API on the same origin using the private deployment instructions below.
 
-The first PDF upload creates a private notebook ID. Reloading the tab restores the source list while the server session is active. Chat messages, briefings, and quizzes live in the current page. Use a text-based PDF up to 10 MB, with up to eight sources in a notebook. Requests use at most 20,000 characters of source context.
+The first PDF upload creates a private notebook ID. Reloading the tab restores the source list and the notebook's name while the server session is active. Questions, briefings, quizzes and pictures live in the current page. Use a text-based PDF up to 10 MB, with up to eight sources in a notebook. Requests use at most 20,000 characters of source context.
 
 The server holds sources in memory for one hour of inactivity and clears them on restart. Use a single server instance for this setup. For a multi-instance public deployment, use a shared session store and add access and usage controls. Submit only documents you can send to Groq. Image generation uses the Subnp API.
 
-API clients receive a `notebookId` from `POST /upload`. Send it as `X-Notebook-ID` on subsequent uploads and on source listing, chat, briefing, and quiz requests. Keep the ID private because it grants access to that notebook.
+API clients receive a `notebookId` from `POST /upload`. Send it as `X-Notebook-ID` on subsequent uploads and on source listing, removal (`DELETE /sources/:id`), chat, briefing, and quiz requests. Keep the ID private because it grants access to that notebook.
 
 ## Where study data lives
 
@@ -53,4 +59,8 @@ Set `GROQ_API_KEY`, `NOTEBOOK_ORIGIN` (the exact HTTPS origin, such as `https://
 
 ## Checks
 
-Run `npm test` from `backend` to verify notebook isolation with synthetic PDFs. From `frontend`, run `npm test -- --watchAll=false` and `npm run build`.
+Run `npm test` from `backend` to verify notebook isolation, accented file names and source removal with synthetic PDFs. From `frontend`, run `npm test -- --watchAll=false` and `npm run build`.
+
+## Typefaces
+
+[Playwrite France Moderne](https://github.com/TypeTogether/Playwrite) and [Atkinson Hyperlegible Next](https://www.brailleinstitute.org/freefont/) are served with the app under the SIL Open Font License.
