@@ -7,7 +7,7 @@ function hash(value) {
     return createHash("sha256").update(value).digest();
 }
 
-function installHostedApp(app, buildDirectory = path.resolve(__dirname, "../frontend/build")) {
+function installHostedApp(app, buildDirectory = path.resolve(__dirname, "../frontend/dist")) {
     const password = process.env.NOTEBOOK_ACCESS_PASSWORD;
     const configuredOrigin = process.env.NOTEBOOK_ORIGIN ?? "";
     let origin;
