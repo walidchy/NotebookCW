@@ -1,0 +1,18 @@
+# One pull request a month for each part, so updates arrive together and pass the same checks.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories: [/backend, /frontend]
+    schedule:
+      interval: monthly
+    groups:
+      packages:
+        patterns: ['*']
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
