@@ -1,3 +1,4 @@
+const { randomUUID } = require("node:crypto");
 const path = require("node:path");
 require("dotenv").config({ path: path.join(__dirname, ".env") });
 const express = require("express");
@@ -98,9 +99,27 @@ async function callGroqWithRetry(messages, model, jsonMode = false, retries = 3)
 // DIAGNOSTIC ENDPOINT
 if (!serveApp) app.get("/health", (_req, res) => res.json({ ok: true, ai: Boolean(groq) }));
 
+// What the browser may know about the sources. The full text stays on the server.
+function listSources(notebook) {
+    const documents = notebook?.documents ?? [];
+    return {
+        allFiles: documents.map(document => document.fileName),
+        sources: documents.map(({ id, fileName, pages, text }) => ({
+            id, fileName, pages, opening: text.replace(/\s+/g, " ").slice(0, 140)
+        }))
+    };
+}
+
 app.get("/sources", (req, res) => {
-    const notebook = getNotebook(req.get("X-Notebook-ID"));
-    res.json({ allFiles: notebook?.documents.map(document => document.fileName) ?? [] });
+    res.json(listSources(getNotebook(req.get("X-Notebook-ID"))));
+});
+
+app.delete("/sources/:id", requireSources, (req, res) => {
+    const { documents } = req.notebook;
+    const index = documents.findIndex(document => document.id === req.params.id);
+    if (index < 0) return res.status(404).json({ error: "This source is no longer in the notebook." });
+    documents.splice(index, 1);
+    res.json(listSources(req.notebook));
 });
 
 app.post("/upload", upload.single("pdf"), async (req, res) => {
@@ -109,7 +128,9 @@ app.post("/upload", upload.single("pdf"), async (req, res) => {
             return res.status(400).json({ error: "No PDF file uploaded" });
         }
 
-        if (!req.file.originalname.toLowerCase().endsWith(".pdf")) {
+        // Multer reads multipart names as Latin-1, which breaks accents and Arabic.
+        const fileName = Buffer.from(req.file.originalname, "latin1").toString("utf8");
+        if (!fileName.toLowerCase().endsWith(".pdf")) {
             return res.status(400).json({ error: "Choose a PDF file." });
         }
 
@@ -127,7 +148,9 @@ app.post("/upload", upload.single("pdf"), async (req, res) => {
             return res.status(422).json({ error: "A notebook can hold up to eight PDFs." });
         }
         notebook.documents.push({
-            fileName: req.file.originalname,
+            id: randomUUID(),
+            fileName,
+            pages: pdf.numpages,
             text: extractedText.slice(0, maxContextLength)
         });
 
@@ -141,9 +164,8 @@ app.post("/upload", upload.single("pdf"), async (req, res) => {
         return res.json({
             success: true,
             notebookId: notebook.id,
-            fileName: req.file.originalname,
-            // Return simple list of file names
-            allFiles: notebook.documents.map(d => d.fileName),
+            fileName,
+            ...listSources(notebook),
             suggestions,
             message: "PDF Processed."
         });
