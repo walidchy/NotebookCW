@@ -43,7 +43,7 @@ test('an answer opens the page it cites and marks the sentence', async ({ page }
 test('own PDFs are read, survive a reload and can be removed', async ({ page }, { project }) => {
   await page.getByTestId('picker').setInputFiles(lessons);
   const rail = page.getByRole('complementary', { name: /^Sources/ });
-  if (project.name === 'phone') await page.getByRole('button', { name: 'Sources' }).click();
+  if (project.name === 'phone') await page.getByRole('button', { name: 'Sources', exact: true }).click();
   await expect(rail).toContainText('2 of 8');
   await expect(rail.locator('.cover img')).toHaveCount(2);
   if (project.name === 'phone') await page.keyboard.press('Escape');
@@ -59,7 +59,7 @@ test('own PDFs are read, survive a reload and can be removed', async ({ page }, 
   await expect(reader(page).locator('mark').first()).toBeVisible();
   await page.keyboard.press('Escape');
 
-  if (project.name === 'phone') await page.getByRole('button', { name: 'Sources' }).click();
+  if (project.name === 'phone') await page.getByRole('button', { name: 'Sources', exact: true }).click();
   await rail.getByRole('listitem').first().hover();
   await rail.getByRole('button', { name: 'Remove testing-effect.pdf' }).click();
   await expect(rail).toContainText('1 of 8');
